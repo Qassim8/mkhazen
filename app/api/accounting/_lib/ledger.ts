@@ -235,6 +235,14 @@ export function sudanYearRange(year: number) {
   };
 }
 
+/** حدود شهر (1-12) بتوقيت السودان (UTC+2) */
+export function sudanMonthRange(year: number, month: number) {
+  return {
+    start: new Date(Date.UTC(year, month - 1, 1) - SUDAN_OFFSET_MS).toISOString(),
+    end: new Date(Date.UTC(year, month, 1) - SUDAN_OFFSET_MS).toISOString(),
+  };
+}
+
 /** السنة الحالية بتوقيت السودان */
 export function currentSudanYear() {
   return new Date(Date.now() + SUDAN_OFFSET_MS).getUTCFullYear();

@@ -660,6 +660,12 @@ export async function GET(request: NextRequest) {
               previousFinancials.revenue,
             ),
           },
+          // إجمالي التكاليف (تكلفة المبيعات): تُخصم من الإيرادات مع المصروفات لصافي الربح
+          totalCosts: {
+            value: currentFinancials.cogs,
+            previousValue: previousFinancials.cogs,
+            change: percentageChange(currentFinancials.cogs, previousFinancials.cogs),
+          },
           expenses: {
             value: currentFinancials.expenses,
             previousValue: previousFinancials.expenses,

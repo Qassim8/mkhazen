@@ -60,6 +60,7 @@ export interface DashboardOverview {
   comparisonLabel: string;
   cards: {
     revenue: DashboardMetric;
+    totalCosts: DashboardMetric;
     expenses: DashboardMetric;
     netProfit: DashboardMetric;
     completedSales: DashboardMetric;

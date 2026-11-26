@@ -9,6 +9,7 @@ import {
   computeBalances,
   computePerformance,
   currentSudanYear,
+  sudanMonthRange,
   sudanYearRange,
 } from "../_lib/ledger";
 import { entriesBetween, loadLedgerEntries } from "../_lib/ledger-source";
@@ -71,7 +72,11 @@ export async function GET(request: Request) {
         ? requestedYear
         : currentSudanYear();
 
-    const { start: startDate, end: nextYearDate } = sudanYearRange(year);
+    // فلتر الشهر اختياري (1-12)؛ بدونه تُعرض السنة كاملة. الأرصدة (السيولة، الديون…) تبقى حتى نهاية الفترة
+    const requestedMonth = Number(searchParams.get("month"));
+    const month = Number.isInteger(requestedMonth) && requestedMonth >= 1 && requestedMonth <= 12 ? requestedMonth : null;
+
+    const { start: startDate, end: nextYearDate } = month ? sudanMonthRange(year, month) : sudanYearRange(year);
 
     // مصدر واحد (مجاميع من قاعدة البيانات) للأرصدة حتى نهاية السنة وأداء السنة نفسها
     const [ledger, rateResult, years, receivables, payablesResult, advancesResult, payroll] = await Promise.all([
@@ -107,6 +112,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       data: {
         year,
+        month,
         // السنوات اللي فيها قيود فعلًا حتى السنة الحالية
         years,
         currency: "USD",
@@ -114,6 +120,8 @@ export async function GET(request: Request) {
         cards: {
           revenue: performance.revenue,
           cogs: performance.cogs,
+          // إجمالي التكاليف = تكلفة المبيعات: تُخصم من الإيرادات مع المصروفات لصافي الربح
+          totalCosts: performance.cogs,
           grossProfit: performance.grossProfit,
           expenses: performance.expenses,
           realizedFx: performance.realizedFx,

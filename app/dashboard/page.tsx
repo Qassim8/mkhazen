@@ -78,6 +78,15 @@ export default async function Dashboard({ searchParams }: DashboardPageProps) {
         dashboard.cards.revenue.change >= 0,
     },
     {
+      title: "إجمالي التكاليف",
+      value: formatCurrency(dashboard.cards.totalCosts.value),
+      description: `تكلفة المبيعات خلال ${dashboard.periodLabel} (تُخصم من الإيرادات)`,
+      metric: dashboard.cards.totalCosts,
+      isFavorable:
+        dashboard.cards.totalCosts.change === null ||
+        dashboard.cards.totalCosts.change <= 0,
+    },
+    {
       title: "المصروفات",
       value: formatCurrency(dashboard.cards.expenses.value),
       description: `المصروفات التشغيلية المسجلة خلال ${dashboard.periodLabel}`,
@@ -89,7 +98,7 @@ export default async function Dashboard({ searchParams }: DashboardPageProps) {
     {
       title: "صافي الربح",
       value: formatCurrency(dashboard.cards.netProfit.value),
-      description: "الإيرادات بعد تكلفة المبيعات والمصروفات",
+      description: "الإيرادات − إجمالي التكاليف − المصروفات",
       metric: dashboard.cards.netProfit,
       isFavorable:
         dashboard.cards.netProfit.change === null ||

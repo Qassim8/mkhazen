@@ -48,10 +48,14 @@ function getAmountClass(value: number) {
   return value < 0 ? "text-red-600" : "text-foreground";
 }
 
+const MONTH_NAMES = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+
 export default function AccountingOverviewClient({ initialData }: Props) {
   const [data, setData] = useState<AccountingOverview>(initialData);
 
   const [year, setYear] = useState(initialData.year);
+  // 0 = السنة كاملة
+  const [month, setMonth] = useState(initialData.month ?? 0);
   const years = initialData.years?.length ? initialData.years : [initialData.year];
 
   const [loading, setLoading] = useState(false);
@@ -61,7 +65,7 @@ export default function AccountingOverviewClient({ initialData }: Props) {
   const router = useRouter();
 
   useEffect(() => {
-    if (year === initialData.year) {
+    if (year === initialData.year && month === (initialData.month ?? 0)) {
       return;
     }
 
@@ -71,7 +75,7 @@ export default function AccountingOverviewClient({ initialData }: Props) {
       try {
         setLoading(true);
 
-        const response = await getAccountingOverview(year);
+        const response = await getAccountingOverview(year, month || null);
 
         if (!cancelled) {
           setData(response.data);
@@ -90,7 +94,7 @@ export default function AccountingOverviewClient({ initialData }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [year, initialData.year]);
+  }, [year, month, initialData.year, initialData.month]);
 
   const { cards, monthly, expenseBreakdown } = data;
 
@@ -101,7 +105,7 @@ export default function AccountingOverviewClient({ initialData }: Props) {
           <h1 className="text-2xl font-bold">نظرة عامة على المحاسبة</h1>
 
           <p className="mt-1 text-sm text-muted-foreground">
-            ملخص الوضع المالي والحركة المحاسبية خلال الفترة المحددة
+            ملخص الوضع المالي والحركة المحاسبية خلال {month ? `${MONTH_NAMES[month - 1]} ` : "سنة "}{year}. صافي الربح = الإيرادات − إجمالي التكاليف − المصروفات
           </p>
         </div>
 
@@ -129,8 +133,23 @@ export default function AccountingOverviewClient({ initialData }: Props) {
           )}
 
           <select
+            value={month}
+            onChange={(event) => setMonth(Number(event.target.value))}
+            aria-label="الشهر"
+            className="h-10 rounded-lg border border-gray-300 bg-background px-3 text-sm outline-none focus:ring-2"
+          >
+            <option value={0}>كل الشهور</option>
+            {MONTH_NAMES.map((name, index) => (
+              <option key={name} value={index + 1}>
+                {name}
+              </option>
+            ))}
+          </select>
+
+          <select
             value={year}
             onChange={(event) => setYear(Number(event.target.value))}
+            aria-label="السنة"
             className="h-10 rounded-lg border border-gray-300 bg-background px-3 text-sm outline-none focus:ring-2"
           >
             {years.map((item) => (
@@ -158,6 +177,13 @@ export default function AccountingOverviewClient({ initialData }: Props) {
           value={formatMoney(cards.revenue)}
           icon={<LuTrendingUp className="h-5 w-5" />}
           variant="success"
+        />
+
+        <OverviewCard
+          title="إجمالي التكاليف (تكلفة المبيعات)"
+          value={formatMoney(cards.totalCosts ?? cards.cogs)}
+          icon={<LuTrendingDown className="h-5 w-5" />}
+          variant="danger"
         />
 
         <OverviewCard
@@ -436,7 +462,7 @@ export default function AccountingOverviewClient({ initialData }: Props) {
           onCreated={async () => {
             setShowExchange(false);
             try {
-              const response = await getAccountingOverview(year);
+              const response = await getAccountingOverview(year, month || null);
               setData(response.data);
             } catch (error) {
               console.error("Reload overview:", error);

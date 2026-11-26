@@ -409,6 +409,8 @@ export const ENTRY_TYPE_LABELS: Record<JournalEntryType, string> = {
 export interface AccountingOverviewCards {
   revenue: number;
   cogs: number;
+  /** إجمالي التكاليف (تكلفة المبيعات) التي تُخصم من الإيرادات مع المصروفات */
+  totalCosts?: number;
   grossProfit: number;
   expenses: number;
   realizedFx: number;
@@ -489,6 +491,8 @@ export interface AccountingEmployeeAdvances {
 
 export interface AccountingOverview {
   year: number;
+  /** الشهر المفلتر (1-12) أو null للسنة كاملة */
+  month?: number | null;
   /** السنوات المالية المتاحة (الأحدث أولًا) */
   years?: number[];
   currency?: "USD";
@@ -509,12 +513,14 @@ export interface AccountingOverviewResponse {
 
 export async function getAccountingOverview(
   year?: number,
+  month?: number | null,
 ): Promise<AccountingOverviewResponse> {
   return serverFetch<AccountingOverviewResponse>(`${API_BASE_URL}/overview`, {
     method: "GET",
 
     params: {
       year,
+      month: month ?? undefined,
     },
 
     next: {
