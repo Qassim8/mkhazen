@@ -48,6 +48,15 @@ function getAmountClass(value: number) {
   return value < 0 ? "text-red-600" : "text-foreground";
 }
 
+function SectionTitle({ title, hint }: { title: string; hint?: string }) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-3 border-b border-gray-100 pb-1.5">
+      <h2 className="text-sm font-black text-gray-900">{title}</h2>
+      {hint && <span className="text-xs text-gray-400">{hint}</span>}
+    </div>
+  );
+}
+
 const MONTH_NAMES = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 
 export default function AccountingOverviewClient({ initialData }: Props) {
@@ -132,6 +141,19 @@ export default function AccountingOverviewClient({ initialData }: Props) {
             </span>
           )}
 
+          {(month !== 0 || year !== years[0]) && (
+            <button
+              type="button"
+              onClick={() => {
+                setMonth(0);
+                setYear(years[0]);
+              }}
+              className="flex h-10 items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-xs font-bold text-gray-800 hover:bg-gray-50"
+            >
+              المحاسبة العامة
+            </button>
+          )}
+
           <select
             value={month}
             onChange={(event) => setMonth(Number(event.target.value))}
@@ -161,16 +183,8 @@ export default function AccountingOverviewClient({ initialData }: Props) {
         </div>
       </div>
 
-      {/* رأس المال العام */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <OverviewCard
-          title="رأس المال العام"
-          value={formatMoney(cards.capital)}
-          icon={<LuBuilding2 className="h-5 w-5" />}
-          variant="purple"
-        />
-      </div>
-
+      {/* 1) الأداء: ما يحدد صافي الربح (الإيرادات − التكاليف − المصروفات) */}
+      <SectionTitle title="الأداء" hint="الإيرادات − إجمالي التكاليف − المصروفات = صافي الربح" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <OverviewCard
           title="الإيرادات"
@@ -200,17 +214,18 @@ export default function AccountingOverviewClient({ initialData }: Props) {
           icon={<LuDollarSign className="h-5 w-5" />}
           variant={cards.netProfit >= 0 ? "success" : "danger"}
         />
+      </div>
 
+      {/* 2) السيولة */}
+      <SectionTitle title="السيولة" hint="الأرصدة حتى نهاية الفترة المحددة، كل عملة لوحدها" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <OverviewCard
           title="إجمالي السيولة بالدولار (بسعر اليوم)"
           value={formatMoney(cards.totalLiquidityUsd)}
           icon={<LuDollarSign className="h-5 w-5" />}
           variant="purple"
         />
-      </div>
 
-      {/* المجموعة الثانية: السيولة (كل عملة لوحدها) */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <OverviewCard
           title="الخزينة (دولار)"
           value={formatMoney(cards.cashUsd)}
@@ -240,7 +255,8 @@ export default function AccountingOverviewClient({ initialData }: Props) {
         />
       </div>
 
-      {/* المجموعة الرابعة: الالتزامات والأصول (دولار) */}
+      {/* 3) الالتزامات */}
+      <SectionTitle title="الالتزامات" hint="ما على المحل للآخرين" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <OverviewCard
           title="ديون الموردين"
@@ -264,7 +280,9 @@ export default function AccountingOverviewClient({ initialData }: Props) {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {/* 4) الموجودات ورأس المال */}
+      <SectionTitle title="الموجودات ورأس المال" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <OverviewCard
           title="المخزون"
           value={formatMoney(cards.inventory)}
@@ -291,6 +309,13 @@ export default function AccountingOverviewClient({ initialData }: Props) {
           value={formatMoney(cards.assets)}
           icon={<LuLayers className="h-5 w-5" />}
           variant="slate"
+        />
+
+        <OverviewCard
+          title="رأس المال العام"
+          value={formatMoney(cards.capital)}
+          icon={<LuBuilding2 className="h-5 w-5" />}
+          variant="purple"
         />
       </div>
 
