@@ -54,6 +54,8 @@ export const M = {
   staffDailyExpenses: join(MIGRATIONS_DIR, "20261104_02_staff_daily_expenses.sql"),
   correctManualCurrent: join(MIGRATIONS_DIR, "20261107_01_correct_manual_current_version.sql"),
   purchaseAutoExchange: join(MIGRATIONS_DIR, "20261119_01_purchase_auto_exchange.sql"),
+  deleteDemoTailoringPreview: join(MIGRATIONS_DIR, "20261126_01_delete_demo_tailoring_order_preview.sql"),
+  deleteDemoTailoringApply: join(MIGRATIONS_DIR, "20261126_02_delete_demo_tailoring_order_apply.sql"),
   fixChainsPreview: join(MIGRATIONS_DIR, "20261107_02_fix_correction_chains_preview.sql"),
   fixChainsApply: join(MIGRATIONS_DIR, "20261107_03_fix_correction_chains_apply.sql"),
   linkCreditPreview: join(MIGRATIONS_DIR, "20261027_02_link_credit_customers_preview.sql"),
