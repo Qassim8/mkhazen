@@ -211,7 +211,9 @@ export function computePerformance(yearEntries: LedgerEntry[]) {
     expenses: round2(expenses),
     grossProfit: round2(revenue - cogs),
     realizedFx: round2(realizedFx),
-    netProfit: round2(revenue - cogs - expenses + realizedFx),
+    // صافي الربح = الإيرادات − إجمالي التكاليف (تكلفة المبيعات) − المصروفات.
+    // فروق العملة المحققة تُعرض منفصلة (realizedFx) ولا تدخل فيه، فتتطابق الأرقام المعروضة مع المعادلة.
+    netProfit: round2(revenue - cogs - expenses),
     monthly: monthly.map((month) => ({
       ...month,
       revenue: round2(month.revenue),

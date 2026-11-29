@@ -174,7 +174,7 @@ export async function GET(
       });
     }
 
-    if (role === "cashier") {
+    if (role === "cashier" && !can(role, "tailoring.manage")) {
       if (order.tailoring_purpose !== "CUSTOMER") {
         return NextResponse.json(
           { message: "طلب التفصيل غير موجود." },

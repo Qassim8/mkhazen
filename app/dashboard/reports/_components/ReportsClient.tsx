@@ -118,11 +118,11 @@ function SummaryTab({ report }: { report: ReportData }) {
     { label: "مبيعات الكاشير", value: s.posRevenue, indent: true },
     { label: "طلبات التفصيل", value: s.tailoringRevenue, indent: true },
     { label: "إيرادات أخرى", value: s.otherIncome, indent: true },
-    { label: "(−) تكلفة المبيعات", value: -s.cogs },
+    { label: "(−) إجمالي التكاليف (تكلفة المبيعات)", value: -s.cogs },
     { label: "مجمل الربح", value: s.grossProfit, strong: true },
     { label: "(−) المصروفات التشغيلية", value: -s.expenses },
     { label: "منها تكلفة الهدايا", value: -s.giftsCost, indent: true },
-    { label: "(±) فروق العملة المحققة", value: s.realizedFx },
+    { label: "فروق العملة المحققة (للعلم، لا تدخل في صافي الربح)", value: s.realizedFx, indent: true },
     { label: "صافي الربح", value: s.netProfit, strong: true },
   ];
 

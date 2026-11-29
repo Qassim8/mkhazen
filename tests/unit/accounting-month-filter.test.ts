@@ -50,3 +50,36 @@ describe("فلتر الشهر مع السنة في المحاسبة", () => {
     assert.equal(perf(sudanMonthRange(2026, 2)).revenue, 0);
   });
 });
+
+describe("صافي الربح = الإيرادات − إجمالي التكاليف − المصروفات", () => {
+  const e = (debit: string, credit: string, value: number) => ({
+    amount: value,
+    amount_usd: value,
+    currency: "USD" as const,
+    debit_account: debit,
+    credit_account: credit,
+    entry_type: "OTHER",
+    created_at: "2026-06-15T10:00:00Z",
+  });
+
+  it("المعادلة تتحقق حتى مع فروق عملة محققة وقيود عكسية وإيراد آخر ومرتجعات", () => {
+    const perf = computePerformance([
+      e("CASH", "SALES", 1000),
+      e("SALES", "CASH", 100), // مرتجع بيع
+      e("CASH", "OTHER_INCOME", 40),
+      e("COGS", "INVENTORY", 500),
+      e("INVENTORY", "COGS", 50), // عكس تكلفة
+      e("UTILITIES", "CASH", 80),
+      e("CASH", "UTILITIES", 30), // عكس تصحيحي
+      e("CURRENCY_EXCHANGE", "CASH", 25), // خسارة صرف
+      e("CASH", "CURRENCY_EXCHANGE", 5),
+    ]);
+
+    assert.equal(perf.revenue, 940);
+    assert.equal(perf.cogs, 450);
+    assert.equal(perf.expenses, 50);
+    assert.equal(perf.realizedFx, -20);
+    assert.equal(perf.netProfit, perf.revenue - perf.cogs - perf.expenses);
+    assert.equal(perf.netProfit, 440);
+  });
+});

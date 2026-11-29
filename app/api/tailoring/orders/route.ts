@@ -62,7 +62,8 @@ export async function GET(request: Request) {
 
     const role = String(user.role).toLowerCase();
     const canManageAll = can(role, "tailoring.manage");
-    const isCashier = role === "cashier";
+    // الكاشير هو المشغّل الفعلي للتفصيل (tailoring.manage): يرى الدورة كاملة كالمدير، والتكلفة والربح مخفيان عنه بـ isManager
+    const isCashier = role === "cashier" && !canManageAll;
     const isTailor = role === "tailor";
     if (!canManageAll && !isTailor && !isCashier) {
       return NextResponse.json({ message: "ليس لديك صلاحية عرض طلبات التفصيل.", code: "FORBIDDEN" }, { status: 403 });

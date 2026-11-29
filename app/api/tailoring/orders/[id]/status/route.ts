@@ -38,12 +38,7 @@ export async function PATCH(
         { status: 403 },
       );
     }
-    if (role === "cashier") {
-      return NextResponse.json(
-        { message: "تحديث حالة التفصيل متاح للخياط أو المدير فقط.", code: "FORBIDDEN" },
-        { status: 403 },
-      );
-    }
+    // الكاشير يملك tailoring.manage (المشغّل الفعلي): يحدّث حالة أي طلب كالمدير
 
     const body = await request.json();
     const validation = updateTailoringStatusSchema.safeParse(body);
